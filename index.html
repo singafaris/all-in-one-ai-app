@@ -1,0 +1,1159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>All-in-One AI App — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --surface2:#f4f6fa; --ink:#101828; --muted:#5b6b82;
+  --line:#d9e0ec; --brand:#0b5fff; --brand-ink:#fff; --lime:#84cc16; --lime-bg:#ecfccb;
+  --amber:#d97706; --amber-bg:#fef3c7; --red:#dc2626; --red-bg:#fee2e2; --teal:#0f766e; --teal-bg:#ccfbf1;
+  --nav:#0c1526; --nav-ink:#dbe7ff; --shadow:0 10px 30px rgba(16,24,40,.08);
+  --radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0a0f1a;--surface:#121a2a;--surface2:#182338;--ink:#eef2f9;--muted:#9fb0c7;--line:#26334d;
+  --brand:#3b82f6;--lime-bg:#263a0a;--amber-bg:#3a2a07;--red-bg:#3d1111;--teal-bg:#07332e;--nav:#070d18;--shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Public Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:40px}
+a{color:var(--brand)}
+.mono{font-family:"JetBrains Mono",monospace}
+
+/* layout */
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.rail{background:var(--nav);color:var(--nav-ink);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.logo{display:flex;gap:10px;align-items:center;padding:4px 8px 16px}
+.logo-mark{width:40px;height:40px;border-radius:11px;background:var(--lime);color:#16240a;display:grid;place-items:center;font-weight:800;font-size:19px;flex:none}
+.logo b{display:block;color:#fff;font-size:15px;line-height:1.15}
+.logo span{font-size:11.5px;opacity:.75}
+.navbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;color:var(--nav-ink);
+  padding:11px 12px;border-radius:11px;font-weight:600;font-size:14px}
+.navbtn .ic{width:22px;text-align:center;flex:none}
+.navbtn:hover{background:rgba(255,255,255,.08)}
+.navbtn.active{background:var(--brand);color:#fff}
+.rail .spacer{flex:1}
+.rail-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:12px;font-size:12.5px;line-height:1.5}
+.rail-card b{color:#fff}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
+.badge.lime{background:var(--lime-bg);color:#3f6212}
+@media(prefers-color-scheme:dark){.badge.lime{color:#bef264}}
+.badge.amber{background:var(--amber-bg);color:var(--amber)}
+.badge.teal{background:var(--teal-bg);color:var(--teal)}
+.badge.red{background:var(--red-bg);color:var(--red)}
+.badge.blue{background:#dbeafe;color:#1d4ed8}
+@media(prefers-color-scheme:dark){.badge.blue{background:#172f5c;color:#93c5fd}}
+
+main{padding:22px clamp(14px,3vw,34px) 90px;max-width:1180px;width:100%;margin:0 auto}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.topbar .status{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+h1{font-size:clamp(26px,4.4vw,42px);line-height:1.08;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:21px;margin:0 0 6px;letter-spacing:-.01em}
+h3{font-size:15.5px;margin:0 0 6px}
+p{line-height:1.6}
+.lead{color:var(--muted);font-size:16px;max-width:72ch;margin:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}
+.grid.c2{grid-template-columns:repeat(2,1fr)}
+.grid.c3{grid-template-columns:repeat(3,1fr)}
+.grid.c4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.grid.c3,.grid.c4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.grid.c2,.grid.c3,.grid.c4{grid-template-columns:1fr}}
+.muted{color:var(--muted)} .small{font-size:13px} .tiny{font-size:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);
+  padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px}
+.btn:hover{border-color:var(--brand)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.lime{background:var(--lime);border-color:var(--lime);color:#16240a}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:7px 12px;min-height:36px;font-size:13px}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--surface2);border:1px solid var(--line);
+  border-radius:12px;padding:11px 13px;min-height:44px}
+textarea{resize:vertical;line-height:1.55}
+label.fl{display:block;font-weight:700;font-size:13px;margin:0 0 6px}
+.field{margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.panel{display:none}
+.panel.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.panel.active{animation:none}html{scroll-behavior:auto}}
+
+/* hero pipeline */
+.hero{background:var(--nav);color:#e8eefb;border-radius:20px;padding:clamp(20px,3.5vw,34px);margin-bottom:16px;position:relative;overflow:hidden}
+.hero h1{color:#fff}
+.hero .lead{color:#b9c8e2}
+.hero .hl{color:var(--lime)}
+.pipe{display:flex;gap:0;align-items:stretch;margin:22px 0 6px;overflow:hidden}
+.pstep{flex:1;text-align:center;padding:12px 4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);position:relative}
+.pstep:first-child{border-radius:13px 0 0 13px}.pstep:last-child{border-radius:0 13px 13px 0}
+.pstep .pi{font-size:20px;display:block;margin-bottom:5px}
+.pstep b{font-size:11.5px;display:block;line-height:1.3;color:#fff}
+.pstep span{font-size:10.5px;opacity:.7}
+@media(max-width:700px){.pipe{flex-wrap:wrap;gap:6px}.pstep{flex:1 1 30%;border-radius:11px!important}}
+.hero-input{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.hero-input input{flex:1 1 260px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}
+.hero-input input::placeholder{color:#93a7c9}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1px solid rgba(255,255,255,.25);background:transparent;color:#dbe7ff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;min-height:36px}
+.chip:hover{background:rgba(255,255,255,.12)}
+.chip.dark{border-color:var(--line);color:var(--ink);background:var(--surface2)}
+
+/* run steps */
+.runstep{display:flex;gap:14px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.runstep:last-child{border-bottom:0}
+.dot{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--surface2);
+  border:2px solid var(--line);font-weight:800;font-size:14px}
+.runstep.doing .dot{border-color:var(--brand);color:var(--brand);animation:pulse 1s infinite}
+.runstep.done .dot{background:var(--lime);border-color:var(--lime);color:#16240a}
+.runstep.wait .dot{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.runstep .body{flex:1;min-width:0}
+.runstep .out{margin-top:8px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.approve{background:var(--amber-bg);border:1.5px solid var(--amber);border-radius:14px;padding:14px;margin-top:10px}
+.phone{width:210px;aspect-ratio:9/16;border-radius:22px;background:#0b1220;color:#fff;margin:0 auto;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-end;padding:16px;border:3px solid #26334d}
+.phone .scene{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;background:radial-gradient(circle at 50% 32%,#1d4ed8,#0b1220 72%)}
+.phone .cap{position:relative;font-weight:800;font-size:19px;line-height:1.25;text-align:center;text-shadow:0 2px 10px #000}
+.phone .cap mark{background:var(--lime);color:#16240a;padding:0 5px;border-radius:5px}
+.phone .tag{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700}
+
+/* chat */
+.chatlog{display:flex;flex-direction:column;gap:12px;max-height:520px;overflow:auto;padding:4px 2px}
+.msg{max-width:86%;padding:12px 15px;border-radius:16px;line-height:1.6;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:5px}
+.msg.ai{align-self:flex-start;background:var(--surface2);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg .who{font-size:11px;font-weight:800;opacity:.7;display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.plan{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px;font-size:13px}
+.plan li{margin:4px 0}
+.chatbar{display:flex;gap:10px;margin-top:14px}
+.chatbar input{flex:1}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13.5px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);cursor:pointer;min-height:44px}
+.toggle input{width:20px;height:20px;accent-color:var(--brand);flex:none}
+
+/* bars / stats */
+.stat b{font-size:26px;display:block;letter-spacing:-.02em}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:10px}
+.bar{flex:1;background:var(--brand);border-radius:7px 7px 0 0;min-height:6px;position:relative}
+.bar.lime{background:var(--lime)}
+.bar span{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);font-weight:700}
+.bars-wrap{padding-bottom:26px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+@media(max-width:640px){table,thead,tbody,tr,th,td{display:block}thead{display:none}tr{border-bottom:1px solid var(--line);padding:8px 0}td{border:0;padding:4px 8px}}
+
+/* flow nodes */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.node{background:var(--surface2);border:1.5px solid var(--brand);border-radius:13px;padding:11px 14px;font-weight:700;font-size:13.5px;max-width:220px}
+.node small{display:block;color:var(--muted);font-weight:600;margin-top:2px}
+.arrow{color:var(--muted);font-weight:800}
+.node.gate{border-color:var(--amber);background:var(--amber-bg)}
+
+/* security */
+.perm{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}
+.perm:last-child{border-bottom:0}
+.switch{position:relative;width:52px;height:30px;flex:none;margin-top:2px}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.switch i{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.2s;pointer-events:none}
+.switch i:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.switch input:checked + i{background:var(--lime)}
+.switch input:checked + i:after{left:25px}
+.switch input:focus-visible + i{outline:2px solid var(--brand);outline-offset:2px}
+.log{font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.9;background:var(--nav);color:#c7f9c0;border-radius:13px;padding:14px;max-height:240px;overflow:auto;white-space:pre-wrap}
+.karaoke{background:#0b1220;color:#fff;border-radius:14px;padding:26px 16px;text-align:center;font-weight:800;font-size:clamp(19px,3.4vw,27px);line-height:1.35;min-height:104px;display:grid;place-items:center}
+.karaoke mark{background:var(--lime);color:#16240a;padding:0 6px;border-radius:6px}
+.src{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface2)}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--nav);color:#fff;padding:12px 18px;border-radius:13px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.foot{margin-top:22px;color:var(--muted);font-size:12.5px;line-height:1.6}
+.mt{margin-top:16px}.mb{margin-bottom:16px}
+.progress{height:9px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--lime);width:0;transition:width .5s ease}
+
+@media(max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .rail{position:static;height:auto;padding:10px 12px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}
+  .logo{padding:0 6px 0 0;flex:none}.logo div{display:none}
+  .navbtn{width:auto;flex:1 1 30%;justify-content:center;padding:9px 6px;font-size:12.5px;white-space:nowrap}
+  .navbtn .ic{display:none}
+  .rail .spacer,.rail-card{display:none}
+  main{padding-top:16px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="Main menu">
+    <div class="logo"><div class="logo-mark">✦</div><div><b>All-in-One AI</b><span>concept prototype</span></div></div>
+    <button class="navbtn active" data-panel="orchestration"><span class="ic">🚀</span>Orchestration</button>
+    <button class="navbtn" data-panel="chat"><span class="ic">💬</span>AI Chat</button>
+    <button class="navbtn" data-panel="video"><span class="ic">🎬</span>Video &amp; Scripts</button>
+    <button class="navbtn" data-panel="voice"><span class="ic">🎙️</span>Voice &amp; Subtitles</button>
+    <button class="navbtn" data-panel="social"><span class="ic">📱</span>Social Dashboard</button>
+    <button class="navbtn" data-panel="automation"><span class="ic">🔗</span>Automation</button>
+    <button class="navbtn" data-panel="builder"><span class="ic">🧩</span>App Builder</button>
+    <button class="navbtn" data-panel="marketplace"><span class="ic">🏪</span>Marketplace AI</button>
+    <button class="navbtn" data-panel="security"><span class="ic">🛡️</span>Security</button>
+    <div class="spacer"></div>
+    <div class="rail-card"><b>Safe &amp; Ethical Mode on</b><br>Rejects fake engagement, gambling &amp; scams. Automatic AI labels on all content.</div>
+  </nav>
+
+  <main>
+    <div class="topbar">
+      <div class="status">
+        <span class="badge lime">● Prototype — sample data</span>
+        <span class="badge teal">🛡️ No passwords stored</span>
+        <span class="badge blue">🌍 Built for users worldwide</span>
+      </div>
+      <button class="btn sm" id="btnWhy">Why is it different?</button>
+    </div>
+
+    <!-- ============ ORCHESTRATION ============ -->
+    <section class="panel active" id="panel-orchestration">
+      <div class="hero">
+        <span class="badge lime">FLAGSHIP — END-TO-END ORCHESTRATION</span>
+        <h1 class="mt">One tap. An idea becomes <span class="hl">published</span> content, chats get answered, reports come in.</h1>
+        <p class="lead">Not 11 separate apps you glue together by hand. Here the AI connects everything — you just approve with 1 tap before anything is posted, sent, or paid.</p>
+        <div class="pipe" aria-label="Orchestration flow">
+          <div class="pstep"><span class="pi">💡</span><b>Idea</b><span>1 sentence</span></div>
+          <div class="pstep"><span class="pi">✍️</span><b>Script</b><span>small → huge</span></div>
+          <div class="pstep"><span class="pi">🎬</span><b>Video HD</b><span>vertical 9:16</span></div>
+          <div class="pstep"><span class="pi">🎙️</span><b>Voice</b><span>natural voice</span></div>
+          <div class="pstep"><span class="pi">💬</span><b>Subtitle</b><span>big captions</span></div>
+          <div class="pstep"><span class="pi">✋</span><b>Approve</b><span>human gate</span></div>
+          <div class="pstep"><span class="pi">📱</span><b>Publish</b><span>IG · FB · YT · WA</span></div>
+          <div class="pstep"><span class="pi">💰</span><b>Report</b><span>views + payouts</span></div>
+        </div>
+        <div class="hero-input">
+          <input type="text" id="ideaInput" value="What if you built a restaurant with 500 tables" aria-label="Content idea">
+          <button class="btn lime" id="btnRun">▶ Run orchestration</button>
+        </div>
+        <div class="chips">
+          <button class="chip idea-chip">A 10 km bridge across the ocean</button>
+          <button class="chip idea-chip">Grow a small restaurant with promo content</button>
+          <button class="chip idea-chip">A giant dam in the middle of the desert</button>
+          <button class="chip idea-chip">Powering an entire city</button>
+        </div>
+      </div>
+
+      <div class="card mb" id="runCard" hidden>
+        <div class="row" style="justify-content:space-between">
+          <h2>Flow running</h2><span class="badge blue" id="runStatus">Preparing…</span>
+        </div>
+        <div class="progress mt"><i id="runBar"></i></div>
+        <div id="runSteps" class="mt"></div>
+      </div>
+
+      <div class="grid c4 mb">
+        <div class="card stat"><span class="muted small">Tools replaced</span><b>3–11 → 1</b><span class="small muted">Creators and businesses worldwide juggle 3–11 separate AI tools on average</span></div>
+        <div class="card stat"><span class="muted small">Actually integrated</span><b>~14%</b><span class="small muted">Everyone else becomes the manual “glue” between apps</span></div>
+        <div class="card stat"><span class="muted small">Manual steps in this demo</span><b>1 tap</b><span class="small muted">Just your approval before publishing</span></div>
+        <div class="card stat"><span class="muted small">Passwords stored</span><b>0</b><span class="small muted">Never. Per-access permissions, revocable anytime</span></div>
+      </div>
+
+      <div class="card mb" id="whyCard">
+        <h2>Why is it different? (honest, no hype)</h2>
+        <p class="muted" style="margin-top:4px">Big AI tools are smart one feature at a time: chat alone, video alone, voice alone. In real life, creators and businesses worldwide still move results between apps by hand — copy the script into a voice tool, download audio into an editor, retype captions, post one by one, check reports separately.</p>
+        <div class="grid c3 mt">
+          <div class="src"><h3>🔗 Connected, not feature-stacked</h3><p class="small muted" style="margin:0">Each step’s output automatically becomes the next step’s input. Idea → script → video → voice → subtitles → publish → report, in one flow.</p></div>
+          <div class="src"><h3>✋ Humans stay in control</h3><p class="small muted" style="margin:0">The AI prepares, you approve. Posting, sending chats, and payments always stop at a 1-tap approval gate.</p></div>
+          <div class="src"><h3>🌍 Built for a global audience</h3><p class="small muted" style="margin:0">Multilingual by default, the proven small-to-huge progressive format, a global payout tracker (USDT / bank / e-wallet), and a safe &amp; ethical mode.</p></div>
+        </div>
+        <p class="small" style="margin-bottom:0"><span class="badge amber">Honest note</span> This is a concept prototype. It does not claim to beat ChatGPT or any other large model — the difference on offer is the orchestration, not a smarter model.</p>
+      </div>
+
+      <div class="grid c3">
+        <div class="card"><h3>💬 Chat + Agent</h3><p class="small muted">Multimodal, remembers context, and an agent that completes multi-step tasks — not just answers.</p><button class="btn sm" data-goto="chat">Try chat</button></div>
+        <div class="card"><h3>🔎 Research with citations</h3><p class="small muted">Answers come with sources you can check. Find it in the AI Chat tab, Research mode.</p><button class="btn sm" data-goto="chat">Try research</button></div>
+        <div class="card"><h3>📝 Meeting notes</h3><p class="small muted">Paste a meeting transcript, get a summary + action items. Find it in the Voice &amp; Subtitles tab.</p><button class="btn sm" data-goto="voice">Try notes</button></div>
+      </div>
+    </section>
+
+    <!-- ============ CHAT ============ -->
+    <section class="panel" id="panel-chat">
+      <h1>AI Chat + Agent</h1>
+      <p class="lead mb">Ask anything, or assign a multi-step task. Turn on <b>Agent Mode</b> so the AI plans and works through the steps one by one. <b>Research Mode</b> adds sources and citations.</p>
+      <div class="card">
+        <div class="row mb">
+          <label class="toggle"><input type="checkbox" id="tglAgent" checked> 🤖 Agent Mode (multi-step)</label>
+          <label class="toggle"><input type="checkbox" id="tglResearch"> 🔎 Research Mode (citations)</label>
+          <label class="toggle"><input type="checkbox" id="tglMemory" checked> 🧠 Conversation memory</label>
+        </div>
+        <div class="chips" style="margin:0 0 14px">
+          <button class="chip dark quick">Create a 7-day content plan for a restaurant</button>
+          <button class="chip dark quick">Research: best times to post Reels worldwide</button>
+          <button class="chip dark quick">Estimate startup costs for a 20-table restaurant</button>
+          <button class="chip dark quick">Help me reply to an unhappy customer</button>
+        </div>
+        <div class="chatlog" id="chatLog" aria-live="polite"></div>
+        <form class="chatbar" id="chatForm">
+          <input type="text" id="chatInput" placeholder="Write a message or task… e.g. “create captions + a posting schedule for this week”" autocomplete="off">
+          <button class="btn primary" type="submit">Send</button>
+        </form>
+        <p class="tiny muted" style="margin:10px 0 0">Prototype: replies are generated locally in your browser from sample patterns, not by a real AI model. Nothing is sent anywhere or used for training.</p>
+      </div>
+    </section>
+
+    <!-- ============ VIDEO ============ -->
+    <section class="panel" id="panel-video">
+      <h1>Video &amp; Script Generator</h1>
+      <p class="lead mb">Cinematic vertical HD text-to-video, starting from a progressive <b>small → huge</b> script: every solution becomes a new problem, keeping viewers hooked to the end.</p>
+      <div class="grid c2">
+        <div class="card">
+          <div class="field"><label class="fl" for="vidTopic">Video topic</label>
+            <input type="text" id="vidTopic" value="What if you built a 10 km bridge across the ocean"></div>
+          <div class="grid c2">
+            <div class="field"><label class="fl" for="vidStyle">Style</label>
+              <select id="vidStyle"><option>Progressive small → huge</option><option>Absurd hook + solution chain</option><option>AI drama series</option><option>Business promo</option><option>Relaxed education</option></select></div>
+            <div class="field"><label class="fl" for="vidDur">Target duration</label>
+              <select id="vidDur"><option value="60">60 seconds</option><option value="90" selected>90 seconds</option><option value="180">3 minutes</option></select></div>
+          </div>
+          <div class="grid c2">
+            <div class="field"><label class="fl" for="vidRatio">Format</label>
+              <select id="vidRatio"><option>Vertical 9:16 · 1080×1920 HD</option><option>Horizontal 16:9 · 1920×1080 HD</option><option>Square 1:1 · 1080×1080</option></select></div>
+            <div class="field"><label class="fl" for="vidLabel">AI label</label>
+              <select id="vidLabel"><option selected>Always shown (required)</option><option>Shown + watermark</option></select></div>
+          </div>
+          <button class="btn primary" id="btnScript" style="width:100%">✍️ Create script + storyboard</button>
+          <div class="row mt">
+            <button class="btn sm" id="btnCopyScript">📋 Copy script</button>
+            <button class="btn sm" id="btnToVoice">🎙️ Send to Voice</button>
+            <button class="btn sm" id="btnToSub">💬 Send to Subtitles</button>
+          </div>
+          <div id="scriptOut" class="mt"></div>
+        </div>
+        <div class="card" style="text-align:center">
+          <h3 style="text-align:left">Video preview</h3>
+          <p class="small muted" style="text-align:left">Scene-by-scene storyboard, big captions, AI label on. Real rendering comes in the production version.</p>
+          <div class="phone mt">
+            <div class="scene" id="phoneScene">🌉</div>
+            <span class="tag">AI content</span>
+            <div class="cap" id="phoneCap">Start with <mark>one plank</mark> over a stream…</div>
+          </div>
+          <div class="row mt" style="justify-content:center">
+            <button class="btn sm" id="btnPrevScene">← Scene</button>
+            <span class="badge blue" id="sceneInfo">Scene 1/6</span>
+            <button class="btn sm" id="btnNextScene">Scene →</button>
+          </div>
+          <div id="sceneList" class="mt" style="text-align:left"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VOICE ============ -->
+    <section class="panel" id="panel-voice">
+      <h1>Voice, Dubbing &amp; Subtitles</h1>
+      <p class="lead mb">Natural voices in many languages, automatic subtitles/transcripts, plus meeting notes. The voice below really plays using your device voice.</p>
+      <div class="grid c2">
+        <div class="card">
+          <h2>🎙️ Voice-over</h2>
+          <div class="field mt"><label class="fl" for="voiceText">Narration text</label>
+            <textarea id="voiceText" rows="4">What if you built a restaurant with five hundred tables? Start with one table. One table fills up, add two. Two fill up, and the problem is no longer tables — it is the kitchen.</textarea></div>
+          <div class="grid c2">
+            <div class="field"><label class="fl" for="voiceLang">Language / dubbing</label>
+              <select id="voiceLang"><option value="en-US" selected>English (natural male)</option><option value="en-GB">English (natural female)</option><option value="es-ES">Español (dubbing)</option><option value="pt-BR">Português (dubbing)</option><option value="ja-JP">日本語 (dubbing)</option></select></div>
+            <div class="field"><label class="fl" for="voiceRate">Speed <span class="mono" id="rateVal">1.0×</span></label>
+              <input type="range" id="voiceRate" min="0.7" max="1.4" step="0.05" value="1" style="width:100%;min-height:44px"></div>
+          </div>
+          <div class="row">
+            <button class="btn primary" id="btnSpeak">▶ Play voice</button>
+            <button class="btn" id="btnStopSpeak">■ Stop</button>
+          </div>
+          <p class="tiny muted">In the production version: dedicated natural voices, lip-sync for dubbing, and WAV/MP3 export.</p>
+        </div>
+        <div class="card">
+          <h2>💬 Automatic subtitles</h2>
+          <div class="field mt"><label class="fl" for="subText">Text / transcript</label>
+            <textarea id="subText" rows="4">Start with one small table. It fills up, add another. The kitchen is overwhelmed, build a second kitchen. The line keeps growing, the register becomes the new problem. Until finally, five hundred tables stand ready.</textarea></div>
+          <div class="row">
+            <button class="btn primary" id="btnSub">Create subtitles</button>
+            <button class="btn" id="btnPlaySub">▶ Karaoke preview</button>
+            <button class="btn" id="btnSrt">⬇ Download .srt</button>
+          </div>
+          <div class="karaoke mt" id="karaoke">Big captions appear here</div>
+          <div id="subOut" class="mt small mono" style="white-space:pre-wrap"></div>
+        </div>
+      </div>
+      <div class="card mt">
+        <h2>📝 Meeting notes / transcript → summary</h2>
+        <p class="small muted">Paste a meeting transcript or a transcribed voice note. The AI extracts the decisions and action items.</p>
+        <div class="field"><textarea id="meetText" rows="4">Monday meeting: we decided to post twice a day starting tomorrow. Alex will prepare the dam script before 5 pm. Maria will check the views report and send it to the team. The ad budget is postponed, focus on organic growth. Evaluation deadline is Friday.</textarea></div>
+        <button class="btn primary" id="btnMeet">Summarize + extract action items</button>
+        <div id="meetOut" class="mt"></div>
+      </div>
+    </section>
+
+    <!-- ============ SOCIAL ============ -->
+    <section class="panel" id="panel-social">
+      <h1>End-to-End Social Dashboard</h1>
+      <p class="lead mb">WhatsApp, Instagram, Facebook, and YouTube in one place: incoming chat → reply → post → report. Every send/post passes the approval gate.</p>
+      <div class="grid c4 mb mt">
+        <div class="card stat"><span class="muted small">💬 WhatsApp · unanswered chats</span><b id="statWa">3</b><span class="small muted">Draft replies ready, waiting for your approval</span></div>
+        <div class="card stat"><span class="muted small">📸 Instagram · reach, 7 days</span><b>48.2K</b><span class="small muted">▲ 18% vs last week (sample)</span></div>
+        <div class="card stat"><span class="muted small">▶️ YouTube · views, 7 days</span><b>21.7K</b><span class="small muted">Progressive Shorts perform best</span></div>
+        <div class="card stat"><span class="muted small">💰 Tracked revenue</span><b>$0</b><span class="small muted">Global tracker: USDT / bank / e-wallet — honestly, no payout yet</span></div>
+      </div>
+      <div class="grid c2">
+        <div class="card">
+          <h2>Approval queue</h2>
+          <p class="small muted">The AI has prepared everything. You decide — 1 tap.</p>
+          <div id="approvalList"></div>
+        </div>
+        <div class="card">
+          <h2>Views per day (sample)</h2>
+          <div class="bars-wrap"><div class="bars" id="bars"></div></div>
+          <h3 class="mt">Posting schedule</h3>
+          <table>
+            <thead><tr><th>Time</th><th>Content</th><th>Platform</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>07:00</td><td>Progressive dam</td><td>IG + YT</td><td><span class="badge lime">Live</span></td></tr>
+              <tr><td>12:30</td><td>Progressive bridge</td><td>IG + FB</td><td><span class="badge lime">Live</span></td></tr>
+              <tr><td>19:00</td><td>Powering a city</td><td>YT</td><td><span class="badge amber">Awaiting approval</span></td></tr>
+              <tr><td>Tomorrow 07:00</td><td>Airport over a lake</td><td>IG + YT + FB</td><td><span class="badge blue">Scheduled</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card mt">
+        <h2>Payout tracker — USDT, bank &amp; e-wallet</h2>
+        <p class="small muted">Every revenue source is recorded as-is. The figures below are display samples; your real balance right now is <b>$0</b> and will never be dressed up as if it had already paid out.</p>
+        <table>
+          <thead><tr><th>Source</th><th>Destination</th><th>Status</th><th>Amount</th></tr></thead>
+          <tbody>
+            <tr><td>Freelance (escrow)</td><td>USDT · BNB Chain (BEP20)</td><td><span class="badge amber">No orders yet</span></td><td>$0</td></tr>
+            <tr><td>Content (YT/IG)</td><td>Bank / e-wallet</td><td><span class="badge amber">Not monetized yet</span></td><td>$0</td></tr>
+            <tr><td>Digital products</td><td>USDT / bank / e-wallet</td><td><span class="badge amber">No sales yet</span></td><td>$0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ AUTOMATION ============ -->
+    <section class="panel" id="panel-automation">
+      <h1>Cross-App Automation</h1>
+      <p class="lead mb">Zapier/n8n style, but you just <b>describe it in plain language</b> — the AI builds the flow, with an approval gate at every risky point.</p>
+      <div class="card mt">
+        <div class="field"><label class="fl" for="autoText">Describe your workflow</label>
+          <textarea id="autoText" rows="3">When a WhatsApp chat asks about prices, the AI drafts a reply, I approve it first, then log it to a spreadsheet and send a daily summary at 9 pm</textarea></div>
+        <div class="chips" style="margin:0 0 14px">
+          <button class="chip dark auto-chip">New video goes live → repost to IG and FB, then a views report next morning</button>
+          <button class="chip dark auto-chip">Order comes in → create invoice → send via WhatsApp → log the payment</button>
+          <button class="chip dark auto-chip">Negative comment comes in → AI drafts a polite reply → I approve → send</button>
+        </div>
+        <button class="btn primary" id="btnAuto">🔗 Build workflow</button>
+        <div id="autoOut" class="mt"></div>
+      </div>
+    </section>
+
+    <!-- ============ BUILDER ============ -->
+    <section class="panel" id="panel-builder">
+      <h1>No-Code App Builder</h1>
+      <p class="lead mb">Describe the app and the AI builds a live preview you can try right away. Try keywords: <b>shop</b>, <b>habit</b>, <b>calculator</b>, or <b>landing</b>.</p>
+      <div class="card mt">
+        <div class="hero-input" style="margin-top:0">
+          <input type="text" id="buildInput" value="A restaurant shop app with a menu and cart" style="background:var(--surface2);border-color:var(--line);color:var(--ink)" aria-label="App description">
+          <button class="btn primary" id="btnBuild">🧩 Build app</button>
+        </div>
+        <div id="buildOut" class="mt"></div>
+      </div>
+    </section>
+
+    <!-- ============ MARKETPLACE ============ -->
+    <section class="panel" id="panel-marketplace">
+      <h1>Marketplace AI</h1>
+      <p class="lead mb">Buy and sell AI quota in one exchange-style place: buy token/video/voice quota when you need it, sell your idle capacity when you do not.</p>
+      <div class="approve mb" style="margin-top:0">
+        <b>⚠️ Honest note — please read</b>
+        <p class="small" style="margin:6px 0 0">This panel is a <b>prototype/simulation</b>. Prices below are <b>sample prices, not real market prices</b>. This app <b>does not connect a wallet, take deposits, or buy anything</b>. Real transactions (if ever built) would need a wallet + deposit + your explicit approval — never silently.</p>
+      </div>
+      <div class="grid c4 mb">
+        <div class="card stat"><span class="muted small">Token quota balance (sample)</span><b id="balToken">120K</b><span class="small muted">chat tokens</span></div>
+        <div class="card stat"><span class="muted small">Video quota (sample)</span><b id="balVideo">14 min</b><span class="small muted">vertical HD rendering</span></div>
+        <div class="card stat"><span class="muted small">Voice quota (sample)</span><b id="balVoice">32 min</b><span class="small muted">narration + dubbing</span></div>
+        <div class="card stat"><span class="muted small">Sample balance</span><b id="balUsd">$50.00</b><span class="small muted">simulation — not real money</span></div>
+      </div>
+      <div class="grid c2">
+        <div class="card">
+          <h2>Models &amp; quota prices (sample)</h2>
+          <p class="small muted">Click a model to see its chart. Prices only move inside this simulation.</p>
+          <div id="marketList"></div>
+        </div>
+        <div>
+          <div class="card mb">
+            <div class="row" style="justify-content:space-between"><h2 id="chartTitle">Price chart</h2><span class="badge amber">Simulation</span></div>
+            <p class="small muted" id="chartSub">Last 7 days (sample data)</p>
+            <div id="chartBox"></div>
+            <div class="row mt" style="justify-content:space-between">
+              <span class="small muted">Low <b id="chartLow">–</b></span>
+              <span class="small muted">High <b id="chartHigh">–</b></span>
+              <span class="small muted">Change <b id="chartChg">–</b></span>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Quota transaction (demo)</h2>
+            <div class="field mt"><label class="fl" for="txModel">Model / quota</label><select id="txModel"></select></div>
+            <div class="grid c2">
+              <div class="field"><label class="fl" for="txQty">Amount</label><input type="number" id="txQty" value="10" min="1"></div>
+              <div class="field"><label class="fl">Estimated total (sample)</label><input type="text" id="txTotal" readonly value="–"></div>
+            </div>
+            <div class="row">
+              <button class="btn lime" id="btnBuy">🛒 Buy Quota</button>
+              <button class="btn" id="btnSell">🏷️ Sell Capacity</button>
+            </div>
+            <div id="txGate"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt">
+        <h2>Transaction history (sample)</h2>
+        <table>
+          <thead><tr><th>Time</th><th>Type</th><th>Model / quota</th><th>Amount</th><th>Sample total</th><th>Status</th></tr></thead>
+          <tbody id="txHistory"></tbody>
+        </table>
+      </div>
+
+      <h2 class="mt" style="font-size:24px">🤝 Peer-to-Peer Marketplace</h2>
+      <p class="lead mb">Users buy and sell AI quota, services, and digital products with each other — protected by <b>escrow</b>: the buyer’s money is held first and only released to the seller after delivery.</p>
+      <div class="approve mb" style="margin-top:0">
+        <b>⚠️ Honest note — prototype/simulation</b>
+        <p class="small" style="margin:6px 0 0">The listings, sellers, ratings, and prices below are <b>samples</b>. Right now <b>no payment of any kind is executed, no wallet is connected, no deposit is taken</b>. Real-money transactions (if ever built) would need <b>your explicit approval</b>, plus KYC/payouts under applicable platform rules and law.</p>
+      </div>
+      <div class="grid c3 mb" id="p2pList"></div>
+      <div class="card mb" style="border-color:var(--red)">
+        <div class="row" style="justify-content:space-between"><b class="small">🚫 Listing rejected — Safe &amp; Ethical Mode</b><span class="badge red">Auto-rejected</span></div>
+        <p class="small muted" style="margin:7px 0 0">“10,000 followers + fake 5-star reviews service” — fake engagement, fake reviews, gambling, and scams are not allowed on this marketplace, even if someone offers to pay.</p>
+      </div>
+      <div class="card" id="escrowCard">
+        <div class="row" style="justify-content:space-between"><h2>🔐 Escrow Flow (step-by-step demo)</h2><span class="badge amber">Simulation</span></div>
+        <p class="small muted" id="escrowIntro">Pick a listing above, tap <b>Buy via Escrow</b>, then run the steps one by one. Funds never go straight to the seller.</p>
+        <div id="escrowSteps"></div>
+      </div>
+    </section>
+
+    <!-- ============ SECURITY ============ -->
+    <section class="panel" id="panel-security">
+      <h1>Security &amp; Control</h1>
+      <p class="lead mb">Designed so you never have to trust blindly: clear per-access permissions, everything revocable, and the AI stops for approval before any impactful action.</p>
+      <div class="grid c2 mt">
+        <div class="card">
+          <h2>The principles</h2>
+          <div class="perm"><span style="font-size:22px">🔑</span><div><h3>No passwords stored</h3><p class="small muted" style="margin:0">WhatsApp/IG/FB/YT connect through official routes (OAuth/connectors). Your password is never asked for and never stored.</p></div></div>
+          <div class="perm"><span style="font-size:22px">✋</span><div><h3>Human approval gate</h3><p class="small muted" style="margin:0">Posting, sending chats, and payments always need your 1-tap approval. The AI prepares, you decide.</p></div></div>
+          <div class="perm"><span style="font-size:22px">🚫</span><div><h3>Data never shared, never used for training</h3><p class="small muted" style="margin:0">Your data is not the product. Never sold, never shared with third parties, never used to train models.</p></div></div>
+          <div class="perm"><span style="font-size:22px">🕊️</span><div><h3>Safe &amp; Ethical Mode</h3><p class="small muted" style="margin:0">Rejects fake engagement, fake reviews, gambling, and scams — even when asked. Automatic AI labels on all content.</p></div></div>
+          <div class="perm"><span style="font-size:22px">🧾</span><div><h3>Audit trail</h3><p class="small muted" style="margin:0">Every AI action is logged: what, when, and approved by whom. You can review it anytime.</p></div></div>
+        </div>
+        <div class="card">
+          <h2>Access permissions (you hold the keys)</h2>
+          <p class="small muted">Turn any off anytime — access stops immediately. Try toggling one and watch the audit log.</p>
+          <div id="permList"></div>
+          <div class="row mt">
+            <button class="btn sm danger" id="btnRevokeAll">Revoke all permissions</button>
+            <button class="btn sm" id="btnExport">⬇ Export my data</button>
+            <button class="btn sm" id="btnDelete">Delete this session’s data</button>
+          </div>
+          <h3 class="mt">This session’s audit log</h3>
+          <div class="log" id="auditLog"></div>
+        </div>
+      </div>
+      <div class="card mt">
+        <h2>What you honestly need to know</h2>
+        <ul class="small muted" style="line-height:1.8;margin:6px 0 0;padding-left:18px">
+          <li>This is a <b>concept prototype</b>: not connected to your real accounts, and dashboard figures are display samples.</li>
+          <li>“Perfect security” does not exist in the real world — what exists is sound design: no passwords, minimal permissions, human approval, an audit trail.</li>
+          <li>A production version needs official connections per platform and a review of each platform’s policies before any automatic posting.</li>
+        </ul>
+      </div>
+    </section>
+
+    <p class="foot">All-in-One AI App prototype — an end-to-end orchestration concept for creators and businesses worldwide. Not an official product of any platform, not connected to your real accounts, and stores no passwords. Every demo runs locally in your browser; reload the page to clear the session.</p>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var toastTimer=null;
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2800)}
+function nowTime(){var d=new Date();return ("0"+d.getHours()).slice(-2)+"."+("0"+d.getMinutes()).slice(-2)+"."+("0"+d.getSeconds()).slice(-2)}
+var audit=[];
+function logAudit(msg){audit.push("["+nowTime()+"] "+msg);var el=$("#auditLog");if(el){el.textContent=audit.join("\n");el.scrollTop=el.scrollHeight}}
+
+/* ---------- nav ---------- */
+function gotoPanel(name){
+  $$(".navbtn").forEach(function(b){b.classList.toggle("active",b.dataset.panel===name)});
+  $$(".panel").forEach(function(p){p.classList.toggle("active",p.id==="panel-"+name)});
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$$(".navbtn").forEach(function(b){b.addEventListener("click",function(){gotoPanel(b.dataset.panel)})});
+$$("[data-goto]").forEach(function(b){b.addEventListener("click",function(){gotoPanel(b.dataset.goto)})});
+$("#btnWhy").addEventListener("click",function(){gotoPanel("orchestration");setTimeout(function(){$("#whyCard").scrollIntoView({behavior:"smooth",block:"start"})},60)});
+
+/* ---------- script generator ---------- */
+function topicCore(t){
+  t=t.trim().replace(/^what if you built\s*/i,"").replace(/^what if you\s*/i,"").replace(/^build\s*/i,"");
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
+function makeScenes(topic){
+  var core=topicCore(topic);
+  var low=core.charAt(0).toLowerCase()+core.slice(1);
+  var icon="🎬";
+  if(/restaurant|food|kitchen|cafe/i.test(topic))icon="🍽️";
+  else if(/bridge/i.test(topic))icon="🌉";
+  else if(/dam|lake|water/i.test(topic))icon="💧";
+  else if(/power|electric|city/i.test(topic))icon="⚡";
+  else if(/airport|plane/i.test(topic))icon="✈️";
+  else if(/train|rail/i.test(topic))icon="🚆";
+  else if(/promo|shop|business|sell/i.test(topic))icon="🛍️";
+  return {icon:icon,core:core,scenes:[
+    {t:"0–5s · Hook",cap:"Start with the <mark>smallest one</mark> first…",nar:"What if you built "+low+"? Do not start with the giant version. Start with the smallest one.",vis:"Close-up of the mini version, camera slowly pulls back"},
+    {t:"5–20s · Level up",cap:"One is full. <mark>Add more.</mark>",nar:"One fills up, add two. Two fill up, add four. It looks easy — until the first problem arrives.",vis:"Step-by-step time-lapse, each stage bigger"},
+    {t:"20–40s · Solution becomes the problem",cap:"The solution becomes <mark>a new problem</mark>",nar:"Your first solution works, but now a problem you never expected shows up: capacity is maxed out and the line makes no sense.",vis:"Zoom into the trouble spot, tense music"},
+    {t:"40–60s · Scale explodes",cap:"Now the size is <mark>absurd</mark>",nar:"You scale it up ten times over. What once served one person now has to serve an entire city.",vis:"Widening drone shot, human vs structure scale comparison"},
+    {t:"60–80s · The peak",cap:"And here is <mark>the final result</mark>",nar:"After solving every one of those problems, here is "+low+" in its final form — as huge as you imagined at the start.",vis:"Cinematic HD reveal, golden-hour light"},
+    {t:"80–90s · Closing",cap:"Which one should <mark>we build next?</mark>",nar:"Which stage do you think is the most impossible? Tell us in the comments — the most requested one is what we build next.",vis:"Big caption + comment prompt, AI label shown"}
+  ]};
+}
+var currentScenes=makeScenes($("#vidTopic").value), sceneIdx=0;
+function renderScenes(){
+  var s=currentScenes.scenes[sceneIdx];
+  $("#phoneScene").textContent=currentScenes.icon;
+  $("#phoneCap").innerHTML=s.cap;
+  $("#sceneInfo").textContent="Scene "+(sceneIdx+1)+"/"+currentScenes.scenes.length;
+  $("#sceneList").innerHTML=currentScenes.scenes.map(function(x,i){
+    return '<div class="src" style="margin-bottom:8px;'+(i===sceneIdx?"border-color:var(--brand)":"")+'"><b class="small">'+esc(x.t)+'</b><div class="small muted">'+esc(x.vis)+'</div></div>';
+  }).join("");
+}
+$("#btnPrevScene").addEventListener("click",function(){sceneIdx=Math.max(0,sceneIdx-1);renderScenes()});
+$("#btnNextScene").addEventListener("click",function(){sceneIdx=Math.min(currentScenes.scenes.length-1,sceneIdx+1);renderScenes()});
+function scriptText(){
+  return currentScenes.scenes.map(function(s){return "["+s.t+"] "+s.nar}).join("\n\n");
+}
+$("#btnScript").addEventListener("click",function(){
+  currentScenes=makeScenes($("#vidTopic").value);sceneIdx=0;renderScenes();
+  $("#scriptOut").innerHTML='<div class="src"><div class="row" style="justify-content:space-between"><b>Script: '+esc(currentScenes.core)+'</b><span class="badge lime">AI label on</span></div>'+
+    '<p class="small muted">'+esc($("#vidStyle").value)+' · '+esc($("#vidDur").value)+' seconds · '+esc($("#vidRatio").value)+'</p>'+
+    currentScenes.scenes.map(function(s){return '<p class="small" style="margin:8px 0"><b>'+esc(s.t)+'</b><br>'+esc(s.nar)+'<br><span class="muted">Visual: '+esc(s.vis)+'</span></p>'}).join("")+"</div>";
+  logAudit("Script created: "+currentScenes.core);
+  toast("Script + storyboard ready ✍️");
+});
+$("#btnCopyScript").addEventListener("click",function(){
+  var txt=scriptText();
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast("Script copied 📋")},function(){toast("Copy failed — select the text manually")})}
+  else toast("Clipboard is not available in this browser");
+});
+$("#btnToVoice").addEventListener("click",function(){
+  $("#voiceText").value=currentScenes.scenes.map(function(s){return s.nar}).join(" ");
+  gotoPanel("voice");toast("Script sent to Voice 🎙️");
+});
+$("#btnToSub").addEventListener("click",function(){
+  $("#subText").value=currentScenes.scenes.map(function(s){return s.nar}).join(" ");
+  gotoPanel("voice");toast("Script sent to Subtitles 💬");
+});
+renderScenes();
+
+/* ---------- orchestration run ---------- */
+var runTimer=null;
+$$(".idea-chip").forEach(function(c){c.addEventListener("click",function(){$("#ideaInput").value=c.textContent.trim();$("#ideaInput").focus()})});
+$("#btnRun").addEventListener("click",function(){
+  var idea=$("#ideaInput").value.trim()||"What if you built a restaurant with 500 tables";
+  var data=makeScenes(idea);
+  currentScenes=data;sceneIdx=0;renderScenes();
+  $("#vidTopic").value=idea;
+  $("#runCard").hidden=false;
+  $("#runCard").scrollIntoView({behavior:"smooth",block:"start"});
+  clearTimeout(runTimer);
+  var steps=[
+    {icon:"✍️",title:"Progressive script, small → huge",out:function(){return data.scenes.map(function(s){return "• "+s.nar}).join("\n")}},
+    {icon:"🎬",title:"Vertical HD video 1080×1920",out:function(){return "6-scene storyboard "+data.icon+" · cinematic stills + smooth zoom · high bitrate, sharp, AI label on.\n(Prototype: preview lives in the Video & Scripts tab.)"}},
+    {icon:"🎙️",title:"Natural voice-over",out:function(){return "Narration ready to play in the Voice & Subtitles tab. About 90 seconds, relaxed pace, easy to listen to."}},
+    {icon:"💬",title:"Big-caption subtitles + karaoke",out:function(){return data.scenes.map(function(s,i){return (i+1)+". "+s.cap.replace(/<[^>]+>/g,"")}).join("\n")}},
+    {icon:"✋",title:"APPROVAL GATE — stopping here first",gate:true,out:function(){return "Ready to publish to Instagram, Facebook, YouTube + draft WhatsApp replies.\nThe AI will not post or send anything before you approve."}},
+    {icon:"📱",title:"Publish + answer chats",out:function(){return "✅ Instagram Reel live (AI label, 12 hashtags)\n✅ Facebook live\n✅ YouTube Shorts live\n✅ 3 WhatsApp chats answered with the approved drafts"}},
+    {icon:"💰",title:"Views & revenue report",out:function(){return "Initial views: 0 (just published — honest, not made up)\nTracked revenue: $0\nGlobal payout tracker (USDT / bank / e-wallet) is on; the full report lands tomorrow morning in the Social Dashboard."}}
+  ];
+  var wrap=$("#runSteps");
+  wrap.innerHTML=steps.map(function(s,i){
+    return '<div class="runstep" id="rs'+i+'"><div class="dot">'+(i+1)+'</div><div class="body"><b>'+s.icon+" "+esc(s.title)+'</b><div class="out" hidden></div><div class="gate-slot"></div></div></div>';
+  }).join("");
+  logAudit("Orchestration started: "+idea);
+  var i=0;
+  function advance(){
+    if(i>0){var prev=$("#rs"+(i-1));prev.classList.remove("doing","wait");prev.classList.add("done");prev.querySelector(".dot").textContent="✓"}
+    $("#runBar").style.width=Math.round(i/steps.length*100)+"%";
+    if(i>=steps.length){
+      $("#runBar").style.width="100%";
+      $("#runStatus").textContent="Done — everything connected 🎉";
+      logAudit("Orchestration finished: "+idea);
+      toast("Orchestration done — check the Social Dashboard 📱");
+      return;
+    }
+    var step=steps[i], el=$("#rs"+i);
+    el.classList.add(step.gate?"wait":"doing");
+    $("#runStatus").textContent=step.gate?"Waiting for your approval ✋":"Step "+(i+1)+"/"+steps.length+" — "+step.title;
+    var out=el.querySelector(".out");
+    runTimer=setTimeout(function(){
+      out.hidden=false;out.textContent=step.out();
+      if(step.gate){
+        var slot=el.querySelector(".gate-slot");
+        slot.innerHTML='<div class="approve"><b>✋ Approve to publish?</b><p class="small" style="margin:6px 0 10px">This is your control point. Without this tap, nothing gets posted or sent.</p><div class="row"><button class="btn lime" id="gateYes">✅ Approve &amp; publish</button><button class="btn" id="gateEdit">✏️ Edit first</button><button class="btn danger" id="gateNo">Cancel</button></div></div>';
+        $("#gateYes").addEventListener("click",function(){slot.innerHTML='<p class="small"><span class="badge lime">Approved '+nowTime()+'</span></p>';logAudit("User approved posting");i++;advance()});
+        $("#gateEdit").addEventListener("click",function(){gotoPanel("video");toast("Edit the script, then run it again ✏️");$("#runStatus").textContent="Paused for editing";logAudit("User chose to edit before posting")});
+        $("#gateNo").addEventListener("click",function(){slot.innerHTML='<p class="small"><span class="badge red">Cancelled by user — nothing published</span></p>';$("#runStatus").textContent="Cancelled. Safe — nothing was sent.";logAudit("User cancelled posting at the approval gate")});
+      }else{
+        logAudit("Step done: "+step.title);
+        i++;runTimer=setTimeout(advance,650);
+      }
+    },step.gate?500:1100);
+  }
+  advance();
+});
+
+/* ---------- chat ---------- */
+var chatMemory=[];
+function addMsg(who,text,plan){
+  var log=$("#chatLog"),d=document.createElement("div");
+  d.className="msg "+(who==="user"?"user":"ai");
+  d.innerHTML='<span class="who">'+(who==="user"?"You":"All-in-One AI")+"</span>"+esc(text);
+  if(plan&&plan.length){
+    var ol=document.createElement("ol");ol.className="plan";
+    plan.forEach(function(p){var li=document.createElement("li");li.textContent=p;ol.appendChild(li)});
+    d.appendChild(ol);
+  }
+  log.appendChild(d);log.scrollTop=log.scrollHeight;
+  return d;
+}
+addMsg("ai","Hi! I am the All-in-One AI prototype. Give me a task, not just a question — e.g. “create a 7-day content plan + captions”. Agent Mode plans the steps, and anything to be posted or sent still waits for your approval first. ✋");
+function aiReply(q){
+  var low=q.toLowerCase(), agent=$("#tglAgent").checked, riset=$("#tglResearch").checked;
+  if(/fake|followers|gambling|slot|scam|fraud/.test(low)){
+    return {text:"I will decline that — Safe & Ethical Mode is on. Fake engagement, fake reviews, gambling, and scams risk account bans and lost escrow. But I can help the honest way: content people actually enjoy, fast chat replies, and consistent posting. Want me to build that plan?",plan:agent?["Decline the dishonest route","Offer the ethical alternative: content + consistency + fast service"]:null};
+  }
+  if(/content|plan|schedule|post/.test(low)){
+    return {text:"Done — here is a 7-day progressive small→huge plan, 2 posts/day (IG + YT), all AI-labelled:",plan:agent?["Days 1–2: Restaurant, 1 table → 500 tables (hook + sequel)","Days 3–4: Bridge, one plank → 10 km across the ocean","Day 5: Dam, a well → a lake in the desert","Day 6: Power, one house → an entire city","Day 7: Review views, continue whichever performs best","Captions + 12 hashtags prepared — posting waits for your approval ✋"]:null};
+  }
+  if(/research|best time|data|statistics/.test(low)){
+    var t="For a global audience, Reels/Shorts generally peak during lunch breaks (12:00–13:00) and relaxed evenings (19:00–21:00) in each viewer’s local time. But the first 3 seconds (the hook) and consistency decide far more — a good time slot cannot save a weak hook.";
+    if(riset)t+="\n\nSources (sample prototype citations):\n[1] Global social media trend report — active-hour patterns by region.\n[2] Platform creator guide — early retention as the key signal.\nIn the production version these citations are real, clickable links you can verify.";
+    else t+="\n\nTurn on Research Mode if you want answers with sources/citations.";
+    return {text:t,plan:agent?["Collect audience active-hour patterns","Compare with your own account data","Recommendation: test 12:30 & 19:30 local time for 7 days, measure retention"]:null};
+  }
+  if(/cost|startup|budget|restaurant|calculate/.test(low)){
+    return {text:"Rough estimate for a 20-table restaurant (sample figures, adjust to your city):\n• 20 table-and-chair sets: $1,200–2,000\n• Kitchen equipment + display: $1,000–1,600\n• Opening stock + gas + spices: $400–600\n• Premises rent (upfront deposit): varies widely\nTotal excluding rent: about $2,600–4,200. Want an editable breakdown table?",plan:agent?["Split costs: equipment, stock, operations","Flag what can be financed or bought quality-used","Calculate break-even: servings/day needed"]:null};
+  }
+  if(/reply|complain|customer|chat/.test(low)){
+    return {text:"Polite reply draft (not sent yet — waiting for your approval ✋):\n\n“Hi there, thank you so much for letting us know. We are really sorry for the inconvenience 🙏 Could you share the details? We will fix it today, and as an apology there is a free drink on your next visit.”\n\nWant a more casual or more formal tone?",plan:agent?["Acknowledge the problem, never get defensive","Ask for details, offer a concrete fix","Send only after you approve"]:null};
+  }
+  if(/caption|hashtag/.test(low)){
+    return {text:"Ready-to-use caption:\n\n“From one small table… to 500 tables. Which stage do you think is the most impossible? 👇”\n\n#fyp #restaurant #smallbusiness #simulation #foodie #business #viral #ai #aicontent #progressive #creator #worldwide",plan:agent?["Hook in the first sentence","Ask a specific comment question","12 hashtags, AI label on"]:null};
+  }
+  var mem=$("#tglMemory").checked&&chatMemory.length?("\n\n(I remember this conversation’s context: "+chatMemory.length+" previous messages — turn Memory off if you prefer not.)"):"";
+  return {text:"Got it: “"+q+"”. In this prototype my replies are still sample patterns, but the flow is: I understand your goal, plan the steps, do what I can, and stop for your approval before posting, sending, or paying."+mem,
+    plan:agent?["Understand the goal & limits (ethical, safe, budget)","Plan the steps","Prepare the drafts","Approval gate before any impactful action"]:null};
+}
+function sendChat(text){
+  if(!text.trim())return;
+  addMsg("user",text);chatMemory.push(text);
+  var thinking=addMsg("ai","Thinking & planning the steps…");
+  setTimeout(function(){
+    var r=aiReply(text);
+    thinking.remove();addMsg("ai",r.text,r.plan);
+    logAudit("Chat answered (agent="+$("#tglAgent").checked+", research="+$("#tglResearch").checked+")");
+  },700);
+}
+$("#chatForm").addEventListener("submit",function(e){e.preventDefault();var v=$("#chatInput").value;$("#chatInput").value="";sendChat(v)});
+$$(".quick").forEach(function(c){c.addEventListener("click",function(){sendChat(c.textContent.trim())})});
+
+/* ---------- voice ---------- */
+$("#voiceRate").addEventListener("input",function(){$("#rateVal").textContent=Number(this.value).toFixed(2).replace(/0$/,"")+"×"});
+$("#btnSpeak").addEventListener("click",function(){
+  if(!("speechSynthesis" in window)){toast("This browser does not support voice — try Chrome");return}
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance($("#voiceText").value);
+  u.lang=$("#voiceLang").value;u.rate=Number($("#voiceRate").value);
+  var voices=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.indexOf(u.lang.slice(0,2))===0});
+  if(voices.length)u.voice=voices[0];
+  u.onend=function(){toast("Voice finished 🎙️")};
+  speechSynthesis.speak(u);logAudit("Voice played ("+u.lang+")");
+  toast("Playing voice… 🎙️");
+});
+$("#btnStopSpeak").addEventListener("click",function(){if("speechSynthesis" in window)speechSynthesis.cancel();toast("Voice stopped")});
+
+/* ---------- subtitle ---------- */
+var cues=[];
+function fmtTime(sec){var m=Math.floor(sec/60),s=Math.floor(sec%60),ms=Math.round((sec%1)*1000);
+  return "00:"+("0"+m).slice(-2)+":"+("0"+s).slice(-2)+","+("00"+ms).slice(-3)}
+function buildSubs(){
+  var parts=$("#subText").value.split(/(?<=[.!?])\s+/).map(function(x){return x.trim()}).filter(Boolean);
+  var t=0;cues=parts.map(function(p){
+    var dur=Math.max(1.6,p.split(/\s+/).length*0.42);
+    var c={start:t,end:t+dur,text:p};t+=dur+0.15;return c;
+  });
+  $("#subOut").textContent=cues.map(function(c,i){return (i+1)+"\n"+fmtTime(c.start)+" --> "+fmtTime(c.end)+"\n"+c.text}).join("\n\n");
+  return cues;
+}
+$("#btnSub").addEventListener("click",function(){buildSubs();logAudit("Subtitles created: "+cues.length+" lines");toast("Subtitles ready — "+cues.length+" lines 💬")});
+$("#btnPlaySub").addEventListener("click",function(){
+  if(!cues.length)buildSubs();
+  var box=$("#karaoke"),i=0;
+  function show(){
+    if(i>=cues.length){box.textContent="Done ✓";return}
+    var words=cues[i].text.split(/\s+/);
+    box.innerHTML=words.map(function(w,j){return j===Math.floor(words.length/2)?"<mark>"+esc(w)+"</mark>":esc(w)}).join(" ");
+    var dur=(cues[i].end-cues[i].start)*1000;i++;
+    setTimeout(show,Math.min(dur,2600));
+  }
+  show();
+});
+$("#btnSrt").addEventListener("click",function(){
+  if(!cues.length)buildSubs();
+  var srt=cues.map(function(c,i){return (i+1)+"\n"+fmtTime(c.start)+" --> "+fmtTime(c.end)+"\n"+c.text}).join("\n\n");
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([srt],{type:"text/plain"}));
+  a.download="subtitle.srt";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  logAudit("Subtitle .srt downloaded");toast("subtitle.srt downloaded ⬇");
+});
+
+/* ---------- meeting notes ---------- */
+$("#btnMeet").addEventListener("click",function(){
+  var txt=$("#meetText").value;
+  var sentences=txt.split(/(?<=[.!?])\s+/).map(function(s){return s.trim()}).filter(Boolean);
+  var actions=sentences.filter(function(s){return /will|prepare|check|send|deadline|before|tomorrow|evaluation|postpone|decided/i.test(s)});
+  $("#meetOut").innerHTML='<div class="grid c2"><div class="src"><h3>Summary</h3><p class="small muted" style="margin:0">'+esc(sentences.slice(0,2).join(" "))+'</p></div>'+
+    '<div class="src"><h3>Action items ('+actions.length+')</h3><ul class="small" style="margin:0;padding-left:18px;line-height:1.8">'+
+    (actions.length?actions.map(function(a){return "<li>"+esc(a)+"</li>"}).join(""):"<li>No action items detected</li>")+"</ul></div></div>";
+  logAudit("Meeting notes summarized");toast("Summary + action items ready 📝");
+});
+
+/* ---------- social ---------- */
+var approvals=[
+  {id:1,icon:"💬",title:"WhatsApp reply — catering price question",body:"“Hi there, catering packages start at $4 per serving, minimum 30 servings. Shall I send you the menu?”",tag:"Send chat"},
+  {id:2,icon:"📸",title:"Instagram post — Powering a city",body:"Caption + 12 hashtags ready, AI label on, scheduled 19:00 local time.",tag:"Post"},
+  {id:3,icon:"▶️",title:"YouTube Shorts upload — Progressive dam",body:"HD master 1080×1920, hook-first title, AI label on.",tag:"Post"}
+];
+function renderApprovals(){
+  var wrap=$("#approvalList");
+  if(!approvals.length){wrap.innerHTML='<p class="small muted">Queue empty. You have decided everything 🎉</p>';$("#statWa").textContent="0";return}
+  wrap.innerHTML=approvals.map(function(a){
+    return '<div class="src" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><b class="small">'+a.icon+" "+esc(a.title)+'</b><span class="badge amber">'+esc(a.tag)+'</span></div>'+
+    '<p class="small muted" style="margin:7px 0 10px">'+esc(a.body)+'</p>'+
+    '<div class="row"><button class="btn sm lime" data-approve="'+a.id+'">✅ Approve</button><button class="btn sm" data-reject="'+a.id+'">Reject</button></div></div>';
+  }).join("");
+  $$("[data-approve]").forEach(function(b){b.addEventListener("click",function(){decide(Number(b.dataset.approve),true)})});
+  $$("[data-reject]").forEach(function(b){b.addEventListener("click",function(){decide(Number(b.dataset.reject),false)})});
+}
+function decide(id,ok){
+  var item=approvals.filter(function(a){return a.id===id})[0];
+  approvals=approvals.filter(function(a){return a.id!==id});
+  renderApprovals();
+  logAudit((ok?"Approved: ":"Rejected: ")+(item?item.title:id));
+  toast(ok?"Approved — executed ✅":"Rejected — not executed");
+}
+renderApprovals();
+(function(){
+  var data=[["Mon",42],["Tue",55],["Wed",48],["Thu",70],["Fri",64],["Sat",92],["Sun",80]];
+  var max=100;
+  $("#bars").innerHTML=data.map(function(d,i){
+    return '<div class="bar'+(i===5?" lime":"")+'" style="height:'+Math.round(d[1]/max*100)+'%" title="'+d[0]+": "+d[1]+' K views (sample)"><span>'+d[0]+"</span></div>";
+  }).join("");
+})();
+
+/* ---------- automation ---------- */
+$$(".auto-chip").forEach(function(c){c.addEventListener("click",function(){$("#autoText").value=c.textContent.trim()})});
+$("#btnAuto").addEventListener("click",function(){
+  var txt=$("#autoText").value.trim();
+  var nodes=[{t:"⚡ Trigger",s:"initial event detected"}];
+  if(/whatsapp|chat/i.test(txt))nodes.push({t:"💬 Read WhatsApp chat",s:"understand the sender’s intent"});
+  if(/video|live|post/i.test(txt))nodes.push({t:"🎬 Pick up published content",s:"caption + hashtags prepared"});
+  if(/order|invoice|pay/i.test(txt))nodes.push({t:"🧾 Create invoice",s:"amount double-checked"});
+  if(/comment/i.test(txt))nodes.push({t:"🗨️ Draft a polite reply",s:"tone kept calm, never defensive"});
+  nodes.push({t:"🤖 AI prepares the draft",s:"not sent anywhere yet"});
+  nodes.push({t:"✋ APPROVAL GATE",s:"you approve with 1 tap",gate:true});
+  if(/spreadsheet|log/i.test(txt))nodes.push({t:"📊 Log to spreadsheet",s:"new row + timestamp"});
+  if(/summary|report/i.test(txt))nodes.push({t:"📩 Send summary",s:"on your schedule"});
+  nodes.push({t:"✅ Done + audit log",s:"everything recorded"});
+  $("#autoOut").innerHTML='<div class="flow">'+nodes.map(function(n,i){
+    return (i?'<span class="arrow">→</span>':"")+'<div class="node'+(n.gate?" gate":"")+'">'+esc(n.t)+"<small>"+esc(n.s)+"</small></div>";
+  }).join("")+'</div><p class="small muted mt">Workflow built from your description. Risky points (send/post/pay) always pass the approval gate — automation never runs on its own at those points.</p>'+
+  '<button class="btn sm primary" id="btnAutoSave">Activate workflow (demo)</button>';
+  $("#btnAutoSave").addEventListener("click",function(){logAudit("Automation workflow activated (demo)");toast("Workflow active (demo) 🔗")});
+  logAudit("Workflow built from a plain-language description");
+});
+
+/* ---------- app builder ---------- */
+$("#btnBuild").addEventListener("click",function(){
+  var q=$("#buildInput").value.toLowerCase(),out=$("#buildOut");
+  if(/shop|restaurant|sell|menu|cart|store/.test(q)){
+    var menu=[["Rice + Grilled Chicken",9],["Rice + Spiced Egg",7],["Chicken Soup",8],["Iced Tea",2.5],["Crackers",1.5]];
+    out.innerHTML='<div class="src"><h3>🛍️ Restaurant Shop (live preview — try clicking)</h3><div class="grid c2 mt">'+
+      menu.map(function(m,i){return '<div class="row" style="justify-content:space-between;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--surface)"><span><b class="small">'+m[0]+'</b><br><span class="small muted">$'+m[1].toFixed(2)+'</span></span><button class="btn sm primary" data-add="'+i+'">+ Cart</button></div>'}).join("")+
+      '</div><p class="mt"><b>Cart:</b> <span id="cartInfo">empty</span></p><button class="btn lime" id="btnCheckout">Checkout via WhatsApp (demo)</button></div>';
+    var cart={};
+    $$("[data-add]").forEach(function(b){b.addEventListener("click",function(){
+      var i=Number(b.dataset.add);cart[i]=(cart[i]||0)+1;
+      var total=0,count=0;Object.keys(cart).forEach(function(k){total+=menu[k][1]*cart[k];count+=cart[k]});
+      $("#cartInfo").textContent=count+" items · $"+total.toFixed(2);
+    })});
+    $("#btnCheckout").addEventListener("click",function(){toast("Demo: the order goes to WhatsApp after you approve ✋");logAudit("App builder checkout demo")});
+  }else if(/habit|tracker|goal|streak/.test(q)){
+    out.innerHTML='<div class="src"><h3>🌱 Habit Tracker (live preview)</h3><div id="habits" class="mt"></div><p class="small muted">Tap a day to mark it done. Streaks are counted automatically.</p></div>';
+    var habits=["Post content","Answer customer chats","Exercise 15 minutes"];
+    $("#habits").innerHTML=habits.map(function(h,hi){
+      return '<div class="row" style="margin-bottom:10px"><b class="small" style="min-width:190px">'+h+'</b>'+
+      [0,1,2,3,4,5,6].map(function(d){return '<button class="btn sm" data-habit="'+hi+"-"+d+'" aria-label="'+h+" day "+(d+1)+'">·</button>'}).join("")+
+      '<span class="badge lime" id="streak'+hi+'">0 days</span></div>';
+    }).join("");
+    $$("[data-habit]").forEach(function(b){b.addEventListener("click",function(){
+      var on=b.textContent==="✓";b.textContent=on?"·":"✓";b.classList.toggle("lime",!on);
+      var hi=b.dataset.habit.split("-")[0],n=0;
+      $$("[data-habit]").forEach(function(x){if(x.dataset.habit.split("-")[0]===hi&&x.textContent==="✓")n++});
+      $("#streak"+hi).textContent=n+" days";
+    })});
+  }else if(/calculator|calculate|cost/.test(q)){
+    out.innerHTML='<div class="src"><h3>🧮 Startup Cost Calculator (live preview)</h3><div class="grid c3 mt">'+
+      '<div class="field"><label class="fl">Startup capital ($)</label><input type="number" id="calcCapital" value="4000"></div>'+
+      '<div class="field"><label class="fl">Price per serving ($)</label><input type="number" id="calcPrice" value="9"></div>'+
+      '<div class="field"><label class="fl">Servings/day</label><input type="number" id="calcServings" value="60"></div></div>'+
+      '<p id="calcOut" class="mt"></p></div>';
+    function calc(){
+      var capital=Number($("#calcCapital").value)||0,price=Number($("#calcPrice").value)||0,servings=Number($("#calcServings").value)||0;
+      var revenue=price*servings,payback=revenue?Math.ceil(capital/(revenue*0.35)):0;
+      $("#calcOut").innerHTML="Revenue/day: <b>$"+revenue.toLocaleString("en-US")+"</b> · estimated payback (35% margin): <b>"+payback+" days</b>";
+    }
+    ["calcCapital","calcPrice","calcServings"].forEach(function(id){$("#"+id).addEventListener("input",calc)});calc();
+  }else{
+    out.innerHTML='<div class="src" style="text-align:center;padding:34px 18px"><span class="badge lime">Landing page (preview)</span>'+
+      '<h2 class="mt" style="font-size:28px">'+esc($("#buildInput").value||"Your Business")+'</h2>'+
+      '<p class="muted">A ready-to-use promo page: headline, highlights, testimonials, and a WhatsApp button.</p>'+
+      '<button class="btn lime" onclick="return false">Chat on WhatsApp</button>'+
+      '<div class="grid c3 mt" style="text-align:left"><div class="src"><b class="small">⚡ Fast</b><p class="small muted" style="margin:4px 0 0">AI-assisted chat replies, always approved by you.</p></div>'+
+      '<div class="src"><b class="small">🛡️ Safe</b><p class="small muted" style="margin:4px 0 0">No passwords stored, clear permissions.</p></div>'+
+      '<div class="src"><b class="small">💰 Tracked</b><p class="small muted" style="margin:4px 0 0">Honest payout reports: USDT / bank / e-wallet.</p></div></div></div>';
+  }
+  logAudit("App builder created a preview: "+$("#buildInput").value);
+  toast("App preview ready 🧩");
+});
+
+/* ---------- marketplace (simulation) ---------- */
+var market=[
+  {id:"chat-pro",icon:"💬",name:"All-in-One Chat Pro",unit:"per 1K tokens",price:0.18,quota:"token",hist:[0.15,0.158,0.149,0.166,0.172,0.169,0.18]},
+  {id:"chat-lite",icon:"⚡",name:"Fast Chat Lite",unit:"per 1K tokens",price:0.06,quota:"token",hist:[0.072,0.068,0.07,0.064,0.066,0.061,0.06]},
+  {id:"video-hd",icon:"🎬",name:"Cinematic HD Video",unit:"per video minute",price:5.50,quota:"video",hist:[5.95,5.75,5.90,5.55,5.45,5.65,5.50]},
+  {id:"voice-natural",icon:"🎙️",name:"Natural Voice",unit:"per voice minute",price:0.80,quota:"voice",hist:[0.65,0.68,0.72,0.70,0.75,0.77,0.80]},
+  {id:"agent",icon:"🤖",name:"Multi-Step Agent",unit:"per 1K tokens",price:0.42,quota:"token",hist:[0.38,0.395,0.39,0.405,0.398,0.412,0.42]}
+];
+var balances={token:120000,video:14,voice:32,rp:50};
+var selectedMarket=market[0];
+function rp(n){return "$"+Number(n).toFixed(2)}
+function renderBalances(){
+  $("#balToken").textContent=Math.round(balances.token/1000)+"K";
+  $("#balVideo").textContent=balances.video+" min";
+  $("#balVoice").textContent=balances.voice+" min";
+  $("#balUsd").textContent=rp(balances.rp);
+}
+function chgPct(m){return ((m.hist[m.hist.length-1]-m.hist[0])/m.hist[0]*100)}
+function renderMarket(){
+  $("#marketList").innerHTML=market.map(function(m){
+    var c=chgPct(m),up=c>=0;
+    return '<button class="src" data-market="'+m.id+'" style="display:block;width:100%;text-align:left;margin-bottom:9px;cursor:pointer;'+(m.id===selectedMarket.id?"border-color:var(--brand);border-width:1.5px":"")+'">'+
+      '<span class="row" style="justify-content:space-between"><b class="small">'+m.icon+" "+esc(m.name)+'</b><span class="badge '+(up?"lime":"red")+'">'+(up?"▲":"▼")+" "+Math.abs(c).toFixed(1)+'%</span></span>'+
+      '<span class="row" style="justify-content:space-between;margin-top:5px"><span class="small muted">'+esc(m.unit)+'</span><b>'+rp(m.price)+'</b></span></button>';
+  }).join("");
+  $$("[data-market]").forEach(function(b){b.addEventListener("click",function(){
+    selectedMarket=market.filter(function(m){return m.id===b.dataset.market})[0];
+    $("#txModel").value=selectedMarket.id;renderMarket();renderChart();updateTxTotal();
+  })});
+}
+function renderChart(){
+  var m=selectedMarket,h=m.hist,min=Math.min.apply(null,h),max=Math.max.apply(null,h),pad=(max-min)*0.2||1;
+  var W=560,H=180,pts=h.map(function(v,i){
+    return (30+i*(W-60)/(h.length-1)).toFixed(1)+","+(H-25-((v-(min-pad))/((max+pad)-(min-pad)))*(H-50)).toFixed(1);
+  }).join(" ");
+  var up=chgPct(m)>=0;
+  $("#chartTitle").textContent=m.icon+" "+m.name;
+  $("#chartSub").textContent="Price "+m.unit+" · last 7 days (sample data, not a real market)";
+  $("#chartBox").innerHTML='<svg viewBox="0 0 '+W+" "+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="Sample price chart '+esc(m.name)+'">'+
+    '<polyline points="'+pts+'" fill="none" stroke="'+(up?"#65a30d":"#dc2626")+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'+
+    h.map(function(v,i){var p=pts.split(" ")[i].split(",");return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="'+(up?"#65a30d":"#dc2626")+'"/>'}).join("")+
+    ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(function(d,i){return '<text x="'+(30+i*(W-60)/6)+'" y="'+(H-5)+'" text-anchor="middle" font-size="12" fill="currentColor" opacity="0.55">'+d+"</text>"}).join("")+"</svg>";
+  $("#chartLow").textContent=rp(min);$("#chartHigh").textContent=rp(max);
+  $("#chartChg").textContent=(up?"+":"")+chgPct(m).toFixed(1)+"%";
+}
+function txModel(){return market.filter(function(m){return m.id===$("#txModel").value})[0]||market[0]}
+function updateTxTotal(){
+  var m=txModel(),qty=Math.max(1,Number($("#txQty").value)||1);
+  $("#txTotal").value=rp(m.price*qty)+" (sample)";
+}
+$("#txModel").innerHTML=market.map(function(m){return '<option value="'+m.id+'">'+m.icon+" "+esc(m.name)+" — "+rp(m.price)+" "+esc(m.unit)+"</option>"}).join("");
+$("#txModel").addEventListener("change",function(){selectedMarket=txModel();renderMarket();renderChart();updateTxTotal()});
+$("#txQty").addEventListener("input",updateTxTotal);
+var txRows=[
+  {time:"Yesterday 19:42",kind:"Buy quota",name:"All-in-One Chat Pro",qty:"50 (×1K tokens)",total:9.00},
+  {time:"Yesterday 12:10",kind:"Sell capacity",name:"Natural Voice",qty:"5 minutes",total:4.00},
+  {time:"2 days ago 20:03",kind:"Buy quota",name:"Cinematic HD Video",qty:"2 minutes",total:11.00}
+];
+function renderTx(){
+  $("#txHistory").innerHTML=txRows.map(function(t){
+    return "<tr><td>"+esc(t.time)+"</td><td>"+esc(t.kind)+"</td><td>"+esc(t.name)+"</td><td>"+esc(t.qty)+"</td><td>"+rp(t.total)+'</td><td><span class="badge amber">Simulation</span></td></tr>';
+  }).join("");
+}
+function txGate(kind){
+  var m=txModel(),qty=Math.max(1,Number($("#txQty").value)||1),total=m.price*qty;
+  var unitLabel=m.quota==="token"?(qty+" (×1K tokens)"):(qty+" minutes");
+  $("#txGate").innerHTML='<div class="approve"><b>✋ Approval gate — demo transaction</b>'+
+    '<p class="small" style="margin:6px 0 10px">You are about to <b>'+(kind==="buy"?"buy quota":"sell capacity")+" — "+esc(m.name)+"</b>, amount <b>"+unitLabel+"</b>, worth <b>"+rp(total)+'</b> (sample price).<br>This is a simulation: no wallet connected, no deposit, no money moves.</p>'+
+    '<div class="row"><button class="btn lime" id="txYes">✅ Approve (demo)</button><button class="btn danger" id="txNo">Cancel</button></div></div>';
+  $("#txYes").addEventListener("click",function(){
+    if(kind==="buy"){
+      if(total>balances.rp){toast("Sample balance is not enough — this is a simulation, the balance is not topped up automatically");logAudit("Marketplace demo: buy declined, sample balance too low");return}
+      balances.rp-=total;
+      if(m.quota==="token")balances.token+=qty*1000;else balances[m.quota]+=qty;
+    }else{
+      balances.rp+=total;
+      if(m.quota==="token")balances.token=Math.max(0,balances.token-qty*1000);else balances[m.quota]=Math.max(0,balances[m.quota]-qty);
+    }
+    txRows.unshift({time:"Just now "+nowTime(),kind:kind==="buy"?"Buy quota":"Sell capacity",name:m.name,qty:unitLabel,total:total});
+    renderBalances();renderTx();
+    $("#txGate").innerHTML='<p class="small mt"><span class="badge lime">Demo transaction recorded '+nowTime()+'</span> Sample quota balance updated. No real transaction happened.</p>';
+    logAudit("Marketplace SIMULATION: "+(kind==="buy"?"buy":"sell")+" "+m.name+" "+unitLabel+" = "+rp(total)+" (sample)");
+    toast("Demo transaction recorded (simulation) 🏪");
+  });
+  $("#txNo").addEventListener("click",function(){
+    $("#txGate").innerHTML='<p class="small mt"><span class="badge red">Cancelled — nothing happened</span></p>';
+    logAudit("Marketplace demo cancelled by user at the approval gate");
+  });
+  logAudit("Marketplace: approval gate shown ("+(kind==="buy"?"buy":"sell")+" "+m.name+")");
+}
+$("#btnBuy").addEventListener("click",function(){txGate("buy")});
+$("#btnSell").addEventListener("click",function(){txGate("sell")});
+renderMarket();renderChart();renderBalances();renderTx();updateTxTotal();
+
+/* ---------- marketplace peer-to-peer + escrow (simulation) ---------- */
+var p2p=[
+  {id:1,icon:"🎬",cat:"AI quota",title:"30 minutes of HD video quota",seller:"SmallStudioGlobal",rating:"4.9",sales:128,verified:true,price:"4.50 USDT",priceNote:"≈ $4.50 (sample)",desc:"Leftover render quota this month, usable in stages."},
+  {id:2,icon:"✍️",cat:"Service",title:"Progressive Shorts scripts, 10 episodes",seller:"CalmWriter",rating:"5.0",sales:64,verified:true,price:"$15.00",priceNote:"via bank / e-wallet (sample)",desc:"Small→huge format, hook + cliffhanger, 1 revision."},
+  {id:3,icon:"🎙️",cat:"Service",title:"Natural male voice-over, 5 minutes",seller:"RoomVoice",rating:"4.8",sales:91,verified:true,price:"3 USDT",priceNote:"≈ $3.00 (sample)",desc:"Relaxed English narration, WAV + MP3 files."},
+  {id:4,icon:"📦",cat:"Digital product",title:"Caption template + 12-hashtag pack",seller:"CreatorGrowthCo",rating:"4.7",sales:210,verified:false,price:"$5.00",priceNote:"via bank / e-wallet (sample)",desc:"100 caption templates for food and small businesses."},
+  {id:5,icon:"🤖",cat:"AI quota",title:"Agent quota, 500K tokens",seller:"DevWorldwide",rating:"4.9",sales:47,verified:true,price:"6 USDT",priceNote:"≈ $6.00 (sample)",desc:"For multi-step tasks, valid for 30 days."},
+  {id:6,icon:"💬",cat:"Digital product",title:"Ready-to-use karaoke subtitle pack",seller:"FastCaptions",rating:"4.6",sales:33,verified:false,price:"$4.00",priceNote:"via bank / e-wallet (sample)",desc:"Big-caption presets + a 5-minute setup guide."}
+];
+function renderP2P(){
+  $("#p2pList").innerHTML=p2p.map(function(l){
+    return '<div class="card"><div class="row" style="justify-content:space-between"><span class="badge blue">'+l.icon+" "+esc(l.cat)+'</span>'+
+      (l.verified?'<span class="badge teal">✓ Verified seller</span>':'<span class="badge amber">Not verified yet</span>')+"</div>"+
+      '<h3 class="mt">'+esc(l.title)+"</h3>"+
+      '<p class="small muted" style="margin:4px 0">'+esc(l.desc)+"</p>"+
+      '<p class="small" style="margin:6px 0">👤 <b>'+esc(l.seller)+"</b> · ⭐ "+l.rating+" · "+l.sales+" transactions (sample)</p>"+
+      '<div class="row" style="justify-content:space-between"><span><b>'+esc(l.price)+'</b><br><span class="tiny muted">'+esc(l.priceNote)+'</span></span>'+
+      '<button class="btn sm lime" data-escrow="'+l.id+'">🔐 Buy via Escrow</button></div></div>';
+  }).join("");
+  $$("[data-escrow]").forEach(function(b){b.addEventListener("click",function(){
+    startEscrow(p2p.filter(function(l){return l.id===Number(b.dataset.escrow)})[0]);
+  })});
+}
+var escrowState=null;
+function startEscrow(listing){
+  escrowState={listing:listing,step:0};
+  $("#escrowIntro").innerHTML="Demo transaction: <b>"+esc(listing.title)+"</b> from <b>"+esc(listing.seller)+"</b> for <b>"+esc(listing.price)+"</b> ("+esc(listing.priceNote)+"). All simulation — no money moves.";
+  renderEscrow();
+  $("#escrowCard").scrollIntoView({behavior:"smooth",block:"start"});
+  logAudit("Escrow SIMULATION started: "+listing.title+" ("+listing.price+")");
+}
+function renderEscrow(){
+  var s=escrowState;if(!s)return;
+  var steps=[
+    {icon:"💳",title:"Buyer pays into escrow",desc:"Funds are held by a neutral escrow, NOT sent straight to the seller. In this demo no real payment happens.",btn:"Pay into escrow (demo)"},
+    {icon:"📦",title:"Seller delivers the goods/service",desc:"The seller sends the quota/file/service result. Funds stay safely held in escrow.",btn:"Simulate seller delivery"},
+    {icon:"✅",title:"Buyer confirms receipt",desc:"The buyer checks the result. If it matches, confirm. If not, open a dispute — funds stay held.",btn:"Confirm receipt",alt:"⚠️ There is a problem — dispute"},
+    {icon:"💰",title:"Funds released to the seller",desc:"After confirmation, escrow releases the funds to the seller (payout under platform rules and law, KYC where required).",btn:"Release funds (demo)"}
+  ];
+  $("#escrowSteps").innerHTML=steps.map(function(st,i){
+    var cls=i<s.step?"done":(i===s.step?"doing":"");
+    var mark=i<s.step?"✓":(i+1);
+    var action="";
+    if(i===s.step&&s.step<4){
+      action='<div class="row mt"><button class="btn sm primary" id="escrowNext">'+esc(st.btn)+"</button>"+
+        (st.alt?'<button class="btn sm danger" id="escrowComplain">'+esc(st.alt)+"</button>":"")+"</div>";
+    }
+    return '<div class="runstep '+cls+'"><div class="dot">'+mark+'</div><div class="body"><b>'+st.icon+" "+esc(st.title)+'</b><p class="small muted" style="margin:4px 0 0">'+esc(st.desc)+"</p>"+action+"</div></div>";
+  }).join("")+(s.step>=4?'<p class="small mt"><span class="badge lime">Escrow demo complete 🎉</span> The buyer got the goods, the seller got paid, nobody could run off midway. This is a simulation — no real transaction happened.</p>':"")+
+    '<div id="escrowMsg"></div>';
+  var next=$("#escrowNext");
+  if(next)next.addEventListener("click",function(){
+    s.step++;renderEscrow();
+    logAudit("Escrow SIMULATION step "+s.step+"/4 done: "+s.listing.title);
+    if(s.step>=4)toast("Escrow demo complete — funds released (simulation) 🔐");
+  });
+  var comp=$("#escrowComplain");
+  if(comp)comp.addEventListener("click",function(){
+    $("#escrowMsg").innerHTML='<div class="approve"><b>⚠️ Dispute / refund path (demo)</b>'+
+      '<p class="small" style="margin:6px 0 10px">Funds stay held in escrow while the dispute is reviewed. The seller is asked to fix or resend; if it truly does not match, the buyer gets a <b>full refund</b>. Dishonest sellers lose rating and can be banned.</p>'+
+      '<div class="row"><button class="btn sm lime" id="escrowFixed">Seller fixed it — continue to confirmation</button><button class="btn sm danger" id="escrowRefund">Refund the buyer (demo)</button></div></div>';
+    logAudit("Escrow SIMULATION: dispute opened, funds held");
+    $("#escrowFixed").addEventListener("click",function(){$("#escrowMsg").innerHTML='<p class="small mt"><span class="badge lime">Fixed</span> Please tap “Confirm receipt” above.</p>'});
+    $("#escrowRefund").addEventListener("click",function(){
+      $("#escrowSteps").innerHTML='<p class="small"><span class="badge red">Demo refund complete</span> Sample funds returned in full to the buyer, transaction closed, seller rating recorded. No real money moved.</p>';
+      logAudit("Escrow SIMULATION: refund to buyer");
+      toast("Demo refund complete (simulation)");
+    });
+  });
+}
+renderP2P();
+
+/* ---------- security ---------- */
+var perms=[
+  {id:"wa",icon:"💬",name:"WhatsApp — read & draft replies",desc:"The AI reads incoming chats and prepares drafts. Sending still needs your approval.",on:true},
+  {id:"ig",icon:"📸",name:"Instagram — post content",desc:"Posts only after the approval gate. No password, via the official connection.",on:true},
+  {id:"yt",icon:"▶️",name:"YouTube — upload Shorts",desc:"Upload + automatic AI label, after you approve the title & caption.",on:false},
+  {id:"fb",icon:"👍",name:"Facebook — post to Page",desc:"Same rule: draft first, publish after approval.",on:false},
+  {id:"pay",icon:"💰",name:"Payout tracker USDT / bank / e-wallet (read-only)",desc:"Only reads status for reports. Cannot move money.",on:true},
+  {id:"train",icon:"🚫",name:"Use my data to train AI",desc:"Always off by default. Your data is not training material.",on:false}
+];
+function renderPerms(){
+  $("#permList").innerHTML=perms.map(function(p){
+    return '<div class="perm"><span style="font-size:21px">'+p.icon+'</span><div style="flex:1"><h3>'+esc(p.name)+'</h3><p class="small muted" style="margin:0">'+esc(p.desc)+'</p></div>'+
+    '<label class="switch"><input type="checkbox" data-perm="'+p.id+'" '+(p.on?"checked":"")+' aria-label="'+esc(p.name)+'"><i></i></label></div>';
+  }).join("");
+  $$("[data-perm]").forEach(function(sw){sw.addEventListener("change",function(){
+    var p=perms.filter(function(x){return x.id===sw.dataset.perm})[0];p.on=sw.checked;
+    logAudit("Permission "+(sw.checked?"granted":"revoked")+": "+p.name);
+    toast(sw.checked?"Permission granted: "+p.name:"Permission revoked: "+p.name);
+  })});
+}
+renderPerms();
+$("#btnRevokeAll").addEventListener("click",function(){
+  perms.forEach(function(p){p.on=false});renderPerms();
+  logAudit("ALL permissions revoked by user");toast("All permissions revoked. The AI stops accessing everything 🛡️");
+});
+$("#btnExport").addEventListener("click",function(){
+  var data={exported:new Date().toISOString(),permissions:perms,audit_log:audit,note:"Prototype: local session data only, no server data."};
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  a.download="my-data.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  logAudit("Data exported by user");toast("my-data.json downloaded ⬇");
+});
+$("#btnDelete").addEventListener("click",function(){
+  chatMemory=[];approvals=[];renderApprovals();
+  $("#chatLog").innerHTML="";addMsg("ai","This session’s data has been deleted. Clean start — what shall we build?");
+  logAudit("Session data deleted by user");toast("Session data deleted 🧹");
+});
+logAudit("Prototype session started — no login, no password");
+logAudit("Safe & Ethical Mode: ON");
+logAudit("Human approval gate: ON for posting/sending/paying");
+</script>
+</body>
+</html>
